@@ -1,0 +1,2 @@
+model	step	sha256	size_bytes	release_filename	original_filename	weights_used
+PVMM_C64_SIRTA2023	100000	b9abc5643094e73be638b1510c084277c3335fcc483ee599ec6e083f5c76b198	576417111	pvmm_sirta_c64_step100000.pth	checkpoint-step0100000.pth	ema

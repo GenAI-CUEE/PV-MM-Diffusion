@@ -1,0 +1,57 @@
+# PV-MM-Diffusion on SIRTA 2023: 8 history + 8 future frames at 2 min, 64x64 sky images, GHI.
+# The configuration of the released 100k-step model. Every Network / Diffusion / Placeholder / Sampler /
+# Training value below is the one that run used. Values with a PVMM page reference follow the paper
+# (Huang et al., Applied Energy 413 (2026) 127816); the rest are MM-Diffusion defaults, and the three
+# deliberate deviations from the paper are marked [deviation]. See PORTING_NOTES.md.
+# Paths are relative to the repository root (run train.py / eval/sample.py from there).
+Network_name: PVMM
+Main_logging_path: 'outputs/pvmm/results'
+Note: "sirta2023"
+
+Data:
+  cache_dir: 'outputs/pvmm/cache'     # written by dataloader/build_cache.py
+  train_split: train                  # splits/sirta_2023/Train_...-2x8-to-2x8.txt, regular windows only
+  valid_split: valid                  # validation list (loss curves only; not used for selection)
+  split_tag: sirta2023
+  cache_in_ram: true                  # read the ~1.6 GB frame store into RAM instead of memory-mapping it
+  pv_target: "k_f = clip(I / max(Iclr, 50), 0, 2) - 1; reconstruct with the target-time Iclr"
+
+PVMM:
+  Network:
+    model_channels: 64                       # [deviation] the paper does not state it; 64 fits a 12 GB GPU (MM-Diffusion uses 128)
+    channel_mult: [1, 2, 3, 4]               # PVMM Fig. 3: C, 2C, 3C, 4C
+    num_res_blocks: 2                        # PVMM: 2 PV-MM-Blocks per scale
+    pv_dilations: [1]                        # PVMM Fig. 3b p. 5: plain 1D convolution in the PV branch
+    cross_attention_resolutions: [2, 4, 8]
+    cross_attention_windows: [1, 4, 8]       # PVMM Table 6 default, p. 15
+    cross_attention_shift: true
+    video_attention_resolutions: [2, 4, 8]
+    audio_attention_resolutions: [2, 4, 8]   # PV temporal attention
+    dropout: 0.1
+    num_heads: 4
+    num_head_channels: 64
+    use_scale_shift_norm: true
+    resblock_updown: true
+    use_checkpoint: false                    # gradient checkpointing off (same maths, faster)
+  Diffusion:
+    steps: 1000                              # T = 1000, linear (PVMM Table 5, p. 15)
+    schedule: linear
+  Placeholder:
+    mode_probs: [0.3333333, 0.3333333, 0.3333334]   # both / image-only / PV-only (Eq. 12, p. 7)
+  Sampler:
+    method: singlestep                       # DPM-Solver++ single-step (Table 5 caption, p. 15)
+    steps: 50                                # [deviation] network evaluations; the paper uses 60 (Table 7, p. 15)
+    order: 3
+    skip_type: logSNR
+
+Training:
+  batch_size: 4                              # [deviation] one GPU; see PORTING_NOTES.md, "Compute"
+  learning_rate: 1.0e-4
+  weight_decay: 0.0
+  ema_rate: 0.9999                           # evaluation uses the EMA weights
+  precision: bf16
+  seed: 2026
+  log_every: 100
+  save_every: 5000                           # resumable: weights, EMA, optimizer, step, all RNG states
+  max_steps: 100000                          # as the paper (Table 1); --max-steps on the command line governs
+  empty_cache_every: 50                      # release the CUDA caching allocator every 50 steps (speed only)

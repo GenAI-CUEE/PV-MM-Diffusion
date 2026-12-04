@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, and cite the original PV-MM-Diffusion paper (preferred-citation), whose method it re-implements."
+title: "PV-MM-Diffusion on SIRTA: an unofficial re-implementation"
+type: software
+authors:
+  - family-names: "Suwanwimolkul"
+    given-names: "Suwichaya"
+  - family-names: "Pichayakitisin"
+    given-names: "Chitpisit"
+  - family-names: "Manitchotpisit"
+    given-names: "Purin"
+repository-code: "https://github.com/GenAI-CUEE/PV-MM-Diffusion"
+license: Apache-2.0
+preferred-citation:
+  type: article
+  title: "PV-MM-diffusion: An end-to-end multi-modal diffusion model for ultra-short-term probabilistic photovoltaic forecasting"
+  authors:
+    - family-names: "Huang"
+      given-names: "J."
+    - family-names: "Shao"
+      given-names: "B."
+    - family-names: "Ke"
+      given-names: "Y."
+    - family-names: "Gao"
+      given-names: "Y."
+    - family-names: "Mazzoni"
+      given-names: "S."
+  journal: "Applied Energy"
+  volume: 413
+  start: 127816
+  year: 2026

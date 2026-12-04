@@ -1,0 +1,10 @@
+# PyTorch itself is deliberately not pinned here: install the build that matches your own CUDA version
+# (https://pytorch.org/get-started/locally/), then install the rest of this file. The released model was
+# trained and sampled with torch==2.7.1+cu128 on Python 3.13.5 (one RTX 3060, 12 GB, Windows 11).
+# Versions below are the ones that environment had.
+numpy==2.1.2
+pandas==2.3.1
+PyYAML==6.0.2
+einops==0.8.2
+#
+# Data preparation (preprocessing/) has its own pinned environment: preprocessing/requirements.txt.
