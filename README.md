@@ -159,7 +159,7 @@ Haeffelin, M., et al. (2005). SIRTA, a ground-based atmospheric observatory for 
 
 ## Contributors
 
-This is a senior project which is contributed by
+This is part of the senior project *Understanding and Improving Diffusion-Based Ultra-Short-Term Solar Irradiance Forecasting from Sky Images* contributed by
 
 Chitpisit Pichaykitisin 6630061021
 Purin Manitchotpisit 6630263421
