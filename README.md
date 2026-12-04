@@ -156,3 +156,10 @@ data policy. The authors would like to acknowledge SIRTA for providing the data 
 
 Haeffelin, M., et al. (2005). SIRTA, a ground-based atmospheric observatory for cloud and aerosol research.
 *Annales Geophysicae*, 23(2), 253–275. https://doi.org/10.5194/angeo-23-253-2005
+
+## Contributors
+
+This is a senior project which is contributed by
+
+Chitpisit Pichaykitisin 6630061021
+Purin Manitchotpisit 6630263421
