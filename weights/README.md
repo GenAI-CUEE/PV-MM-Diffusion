@@ -2,10 +2,16 @@
 
 The trained PVMM checkpoint is hosted externally (it is too large for git):
 
-**Download link: to be added.**
+**Download: [pvmm_sirta_c64_step100000.pth](https://drive.google.com/file/d/1rWaK2569nyMR1YttvQg-RI-y6sB6L_Ir/view?usp=sharing)**
+(Google Drive, 576 MB)
 
-Download it into this directory. `CHECKSUMS.tsv` lists its SHA-256, its size in bytes and the training
-step; verify a download with
+Download it into this directory, either from the link above in a browser or from the repository root with
+
+    pip install gdown
+    gdown 1rWaK2569nyMR1YttvQg-RI-y6sB6L_Ir -O weights/pvmm_sirta_c64_step100000.pth
+
+`CHECKSUMS.tsv` lists its SHA-256, its size in bytes and the training step; verify a download (from this
+directory) with
 
     sha256sum -c <(awk -F'\t' 'NR>1 {print $3"  "$5}' CHECKSUMS.tsv)
 

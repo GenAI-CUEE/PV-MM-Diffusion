@@ -41,7 +41,8 @@ and irradiance-only input modes through the paper's empty-frame placeholder.
 | `eval/sample.py`, `eval/metrics.py` | sampling forecasts for a list of windows, and scoring them (fair CRPS against smart persistence) |
 | `dataloader/build_cache.py` | builds the frame store the training and sampling scripts read, from the dataset folder |
 | `configs/pvmm_sirta_c64.yaml` | the configuration of the released model |
-| `weights/` | download instructions and checksum for the trained weights; see `weights/README.md` |
+| `weights/` | download instructions and checksum for the trained weights ([Google Drive](https://drive.google.com/file/d/1rWaK2569nyMR1YttvQg-RI-y6sB6L_Ir/view?usp=sharing)); see `weights/README.md` |
+| `examples/load_model.py` | how to load the checkpoint in Python and forecast one window |
 | `preprocessing/` | fetches SIRTA's raw files and builds the dataset folder; see `preprocessing/README.md` |
 | `splits/sirta_2023/` | the training, validation and test lists, and PVMM's 1,754-window clean test set; see `splits/sirta_2023/README.md` |
 | `tests/` | implementation tests (conditioning, loss mask, placeholder, sampler, seeds, resume) |
@@ -62,16 +63,48 @@ and irradiance-only input modes through the paper's empty-frame placeholder.
    ```
    It reads `sirta_2023_image64-localtime_ICHP-daytime-dhi/` from the repository root and writes
    `outputs/pvmm/cache/` (about 1.6 GB).
-3. **Weights.** Download the trained checkpoint into `weights/` and check it as described in
-   `weights/README.md`.
+3. **Weights.** Download the trained checkpoint
+   ([Google Drive, 576 MB](https://drive.google.com/file/d/1rWaK2569nyMR1YttvQg-RI-y6sB6L_Ir/view?usp=sharing))
+   into `weights/`, for example with
+   ```
+   pip install gdown
+   gdown 1rWaK2569nyMR1YttvQg-RI-y6sB6L_Ir -O weights/pvmm_sirta_c64_step100000.pth
+   ```
+   and check it against its SHA-256 as described in `weights/README.md`.
 
 All commands run from the repository root.
+
+## Load the model in Python
+
+`examples/load_model.py` shows how to load the checkpoint and draw forecasts:
+
+```
+python examples/load_model.py                                        # load and describe the checkpoint
+python examples/load_model.py --cache-dir outputs/pvmm/cache \
+    --key "2023-05-01 12:38:00" --samples 10                          # forecast one test window
+```
+
+The second command prints the measured GHI of the 8 future times next to the mean and 10th/90th percentiles of
+the forecast samples (about a minute on an RTX 3060). In your own code, reuse its two functions:
+
+```python
+from examples.load_model import load_pvmm, forecast
+
+net, diffusion, cfg, step = load_pvmm("weights/pvmm_sirta_c64_step100000.pth", weights="ema")
+ghi_fc, frames_fc = forecast(net, diffusion, cfg, frames, ghi, iclr, samples=10)
+# frames: uint8 (8, 64, 64, 3) past sky images; ghi: (8,) past GHI in W/m2;
+# iclr: (16,) clear-sky GHI at the 8 past and 8 future times
+# -> ghi_fc (10, 8) in W/m2, frames_fc uint8 (10, 8, 64, 64, 3)
+```
+
+The checkpoint is a `torch.save` dictionary (`net`, `ema`, `opt`, `rng`, `step`, `cfg`; see
+`weights/README.md`), loaded with `weights_only=False`.
 
 ## Forecast and score the test set
 
 ```
 python eval/sample.py --checkpoint weights/pvmm_sirta_c64_step100000.pth --weights ema \
-    --subset splits/sirta_2023/test_clean_1754.csv --samples 30 --block 10 --microbatch 5 \
+    --cache-dir outputs/pvmm/cache --subset splits/sirta_2023/test_clean_1754.csv --samples 30 --block 10 --microbatch 5 \
     --out outputs/pvmm/test1754 --score
 ```
 
@@ -161,5 +194,5 @@ Haeffelin, M., et al. (2005). SIRTA, a ground-based atmospheric observatory for 
 
 This is part of the senior project *Understanding and Improving Diffusion-Based Ultra-Short-Term Solar Irradiance Forecasting from Sky Images* contributed by
 
-Chitpisit Pichaykitisin 6630061021
-Purin Manitchotpisit 6630263421
+- Chitpisit Pichaykitisin 6630061021
+- Purin Manitchotpisit 6630263421
